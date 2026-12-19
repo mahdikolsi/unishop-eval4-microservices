@@ -44,4 +44,4 @@ Sans MySQL : `SPRING_PROFILES_ACTIVE=h2 ./scripts/start-all.sh`. Avec Docker : `
 ## Résultats
 * Tests automatisés : catalogue 7 (dont 20 réservations concurrentes → 12 OK / 8 refus), clients 3, commandes 7 (saga, compensation, 503, idempotence), contextes 2.
 * Bout en bout : **21/21**. Avec le catalogue arrêté, la commande répond **503 en ~60 ms** et le disjoncteur s'ouvre, tandis que clients et consultation des commandes restent disponibles. Reprise automatique après redémarrage.
-* Preuves : `preuves/*.png`, `preuves/logs/`.
+* Preuves : `preuves/*.jpg` (captures prises sur mon PC Windows, machine MAHDI), `preuves/logs/`.
