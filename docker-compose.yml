@@ -1,0 +1,35 @@
+# Déploiement conteneurisé (alternative à scripts/start-all.sh) : mvn clean package && docker compose up --build
+x-service: &service
+  restart: on-failure
+  environment: &env
+    EUREKA_URL: http://discovery-service:8761/eureka
+    DB_PASSWORD: UniShop#2026
+services:
+  mysql:
+    image: mysql:8.4
+    environment: { MYSQL_ROOT_PASSWORD: root_dev_only }
+    volumes: [ "./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro" ]
+    healthcheck: { test: ["CMD", "mysqladmin", "ping", "-proot_dev_only"], interval: 5s, retries: 30 }
+  discovery-service:
+    build: ./discovery-service
+    ports: [ "8761:8761" ]
+  catalogue-service:
+    <<: *service
+    build: ./catalogue-service
+    environment: { <<: *env, DB_URL: "jdbc:mysql://mysql:3306/catalogue_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" }
+    depends_on: { mysql: { condition: service_healthy }, discovery-service: { condition: service_started } }
+  client-service:
+    <<: *service
+    build: ./client-service
+    environment: { <<: *env, DB_URL: "jdbc:mysql://mysql:3306/client_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" }
+    depends_on: { mysql: { condition: service_healthy }, discovery-service: { condition: service_started } }
+  commande-service:
+    <<: *service
+    build: ./commande-service
+    environment: { <<: *env, DB_URL: "jdbc:mysql://mysql:3306/commande_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" }
+    depends_on: { mysql: { condition: service_healthy }, discovery-service: { condition: service_started } }
+  api-gateway:
+    <<: *service
+    build: ./api-gateway
+    ports: [ "8888:8888" ]
+    depends_on: [ discovery-service ]

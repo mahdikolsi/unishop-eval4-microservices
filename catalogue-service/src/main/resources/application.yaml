@@ -1,0 +1,42 @@
+server:
+  port: ${PORT:8081}
+spring:
+  application:
+    name: catalogue-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/catalogue_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8}
+    username: ${DB_USER:catalogue_user}
+    password: ${DB_PASSWORD:UniShop#2026}
+  jpa:
+    hibernate:
+      ddl-auto: update        # schéma géré par le service propriétaire de la base (base par service)
+    open-in-view: false
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 5
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+---
+# Profil « h2 » : exécution sans MySQL (base en mémoire)
+spring:
+  config:
+    activate:
+      on-profile: h2
+  datasource:
+    url: jdbc:h2:mem:catalogue_db;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""

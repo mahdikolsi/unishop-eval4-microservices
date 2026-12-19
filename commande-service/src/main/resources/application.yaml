@@ -1,0 +1,72 @@
+server:
+  port: ${PORT:8083}
+spring:
+  application:
+    name: commande-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/commande_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8}
+    username: ${DB_USER:commande_user}
+    password: ${DB_PASSWORD:UniShop#2026}
+  jpa:
+    hibernate:
+      ddl-auto: update        # schéma géré par le service propriétaire de la base (base par service)
+    open-in-view: false
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 5
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+---
+# Profil « h2 » : exécution sans MySQL (base en mémoire)
+spring:
+  config:
+    activate:
+      on-profile: h2
+  datasource:
+    url: jdbc:h2:mem:commande_db;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+---
+spring:
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            read-timeout: 3000
+# Disjoncteur : après 50 % d'échecs techniques sur 6 appels, le circuit s'ouvre 10 s (échec immédiat, pas d'attente)
+resilience4j:
+  circuitbreaker:
+    instances:
+      catalogue:
+        sliding-window-size: 6
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        ignore-exceptions: [tn.unishop.commande.web.ApiException]
+      clients:
+        sliding-window-size: 6
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        ignore-exceptions: [tn.unishop.commande.web.ApiException]
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 5s
