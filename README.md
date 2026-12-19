@@ -1,5 +1,7 @@
 # Évaluation 4 — Architecture microservices
 
+**Auteur :** Kolsi Mahdi — DS Architecture logicielle, application UniShop
+
 UniShop est décomposé en **3 microservices métier autonomes**, chacun avec **sa propre base MySQL**. Ils sont complétés
 par un **annuaire Eureka** et une **passerelle API** (Spring Boot 3.5, Spring Cloud 2025.0).
 
