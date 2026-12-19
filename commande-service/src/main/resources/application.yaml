@@ -5,7 +5,7 @@ spring:
     name: commande-service
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/commande_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8}
-    username: ${DB_USER:commande_user}
+    username: ${DB_USER:uni_commande}
     password: ${DB_PASSWORD:UniShop#2026}
   jpa:
     hibernate:

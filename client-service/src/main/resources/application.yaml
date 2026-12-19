@@ -5,7 +5,7 @@ spring:
     name: client-service
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/client_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8}
-    username: ${DB_USER:client_user}
+    username: ${DB_USER:uni_client}
     password: ${DB_PASSWORD:UniShop#2026}
   jpa:
     hibernate:
